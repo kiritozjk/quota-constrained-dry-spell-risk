@@ -1,0 +1,70 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,graphicx,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\hypersetup{hidelinks}
+\title{Sharp dry-spell risk bounds under quota-constrained wet-day corrections}
+\author{Jingkun Zhang\\Independent Researcher\\ORCID: 0009-0002-5055-2527}
+\date{Research note, version 0.1 --- December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a fixed finite ensemble of daily precipitation trajectories, monotone dry-to-wet corrections can preserve identical daily wet probabilities and member totals while changing the probability of a multi-day dry spell from zero to one. We give an exact 21-day, 21-member construction and characterize sharp endpoint computations when each member and date has a prescribed correction quota. One-edit endpoints reduce to integer-cost assignment, while multiple edits admit two exact binary optimization formulations. Feasible risk counts may have gaps; an interval-hitting calculation provides a screening bound for individual members. Numerical checks compare the algorithms to exhaustive enumeration. The result measures correction sensitivity rather than the probability of an observed outcome.
+\end{abstract}
+\section{Problem}
+Wet-day frequency correction, including randomly converting dry days to wet, is established in precipitation bias correction \cite{vrac}. The consequences for spell lengths have been evaluated empirically \cite{raj}; Markov-chain correction of precipitation temporal sequences is also established \cite{markov}. We ask a constrained finite-ensemble sensitivity question, not whether any particular correction is better. Let \(W=(w_{it})\) be a fixed binary wet indicator matrix of \(m\) equal-weight members and \(n\) dates. For integer \(k\ge1\), let the event in a member be at least one contiguous length-\(k\) all-dry interval (\(k\le n\); otherwise the event is impossible). Each permitted correction changes an original zero into one, never the reverse. Prescribe integer row quotas \(r_i\) and date quotas \(c_t\); a mask may forbid certain zero entries. The event probability is the fraction of member rows containing the event. We seek the minimum and maximum over all feasible corrections, or declare infeasible.
+\section{A sharp 21-day construction}
+\begin{theorem}\label{thm:example}
+There is a 21-day, 21-member raw ensemble for which two corrections, each adding exactly one wet day per member and one wet member per date, have identical daily full rainfall distributions and member totals but seven-day dry-spell probabilities zero and one.
+\end{theorem}
+\begin{proof}
+Number rows and dates from 0 to 20. Divide dates into three consecutive seven-day weeks. Member \(i\) is dry throughout its own week (the week containing date \(i\)) and at the extra date \(j(i)=(i+10)\bmod21\), and wet elsewhere. In every row the extra date lies outside its own week and has at least one intervening wet date, so each row has exactly one seven-day dry run and one isolated dry date. Every date is in the own week of seven members and is an extra dry date for one member because \(j\) is a permutation. Thus each row and column has thirteen wet entries. Set wet amounts to 5 mm and dry to zero, with a date classified dry when its amount is at most 2 mm. Scheme A edits date \(i\) in row \(i\), breaking every long run. Scheme B edits \(j(i)\), preserving every long run. Both schedules are permutations, so each date and row gains precisely one wet entry. Both final daily distributions have fourteen wet entries, and every row total is 70 mm. The event fractions are respectively 0 and 1, the logical extreme endpoints.
+\end{proof}
+\begin{figure}[ht]\centering\includegraphics[width=.98\linewidth]{figure.pdf}\caption{One raw ensemble (left), with two quota-identical monotone corrections. Dark cells are dry days. Every row and column has equal final wet counts in the two corrected matrices; only A breaks the seven-day runs.}\end{figure}
+Independently choosing uniformly among each row's eight dry dates would retain the event with probability \(1/8\) per row, but the date quotas would then hold only in expectation. The exact coupled schedules above satisfy them in each realized ensemble. The result concerns the same raw input and quotas, unlike a bound based on unconstrained distribution summaries.
+\section{One edit per participating member}
+Define \(\mathcal J_i\) as the set of original length-\(k\) all-dry windows in member \(i\). Monotone edits cannot create such a window. If \(\mathcal J_i\ne\varnothing\), a single edit eliminates the event exactly when its date is in \(H_i=\bigcap_{I\in\mathcal J_i}I\). If there is one maximal dry run of length \(L\ge k\), this intersection contains \(\max(0,2k-L)\) dates. Two disjoint long runs yield an empty intersection. Non-event rows remain non-event rows.
+\begin{theorem}\label{thm:assign}
+If every participating member must edit exactly one date, the exact minimum and maximum retained event counts are integer-cost bipartite assignment optima with the given date quotas.
+\end{theorem}
+\begin{proof}
+Join each participating row to its allowed originally dry dates, with each row capacity one and each date capacity \(c_t\), and require all those quotas to be met. Give edge \((i,t)\) value one iff \(\mathcal J_i\ne\varnothing\) and \(t\in H_i\), otherwise zero. By the intersection property, the sum of edge values counts eliminated events; subtract from the original event count. Maximizing or minimizing this sum gives the respective opposite risk endpoints. Feasible integer assignments correspond bijectively to edit schedules. Replicate date \(t\) in \(c_t\) slots for a standard assignment problem when total quotas equal the number of participating rows. If no feasible matching exists the quotas are incompatible. Unedited rows contribute their original fixed events.
+\end{proof}
+Even the integers between endpoints need not be attainable. For two rows \((0,0,1,0)\), \((0,1,0,0)\), use \(k=2\), one edit per row, date quotas \((1,0,0,1)\). The only assignments either edit days 1 and 4 respectively (eliminating both long runs) or days 4 and 1 (retaining both). Counts are exactly \(\{0,2\}\). Thus the range of an extremal optimization need not describe a continuous identified set for fixed finite deterministic schedules.
+\section{Multiple edits: exact binary formulations}
+Let \(x_{it}\in\{0,1\}\) denote editing a cell, with \(x_{it}=0\) at any original wet or disallowed cell, \(\sum_t x_{it}=r_i\), and \(\sum_i x_{it}=c_t\). Use binary \(y_i\) to count retained events. To minimize retained count, add
+\[
+y_i+\sum_{t\in I}x_{it}\ge1\quad(I\in\mathcal J_i),
+\qquad\min\sum_i y_i.
+\]
+Every unhit original dry interval forces \(y_i=1\). If none remain, minimization sets \(y_i=0\); hence this objective exactly equals retained events at optimum. For maximum retained count, use binary witness variables \(z_{iI}\) and constraints
+\[
+\sum_{I\in\mathcal J_i}z_{iI}=y_i,\qquad
+z_{iI}+x_{it}\le1\quad(t\in I),\qquad\max\sum_i y_i.
+\]
+A row is counted only when a retained original dry window can be selected as witness; if one exists maximization counts it. Empty sets force zero in the second formulation and yield zero by minimization in the first. Both formulations give exact endpoints for feasible quotas. They also allow a specified nonnegative member weight objective; the date quotas remain integer counts, not weighted probabilities.
+\section{Screening using minimal interval hits}
+\begin{proposition}
+Without restrictions on which dry dates may be edited, the minimum edits needed to eliminate one member's event is
+\(h_i=\sum_{\text{maximal dry runs}}\lfloor L/k\rfloor\).
+\end{proposition}
+\begin{proof}
+A dry run of length \(L\) contains \(\lfloor L/k\rfloor\) disjoint length-\(k\) windows, requiring at least one edit each. Editing the \(k\)-th, \(2k\)-th, etc. positions leaves all dry pieces shorter than \(k\); sum across disjoint runs.
+\end{proof}
+With a mask of allowed edit dates, interval hitting is still tractable on one row. Visit the earliest-ending currently uncovered original dry interval and select its rightmost allowed point, declaring infeasible if there is none. The greedy rule is optimal by exchange: replace a hit of that earliest-ending interval in an optimal solution with the rightmost allowed point; any remaining interval containing the original hit starts no later than that hit and ends no earlier than the chosen interval, so it still contains the replacement. Iterate. Denote this minimum by \(h_i\), infinite when no allowed hitting set exists. Rows with \(r_i<h_i\) cannot be eliminated. If only an at-most total edit budget is known and there are no date quotas, choosing the cheapest feasible rows by \(h_i\) gives an attainable maximum eliminated count. With date quotas it is an upper screening bound, not necessarily tight. In any case each eliminated row requires at least one edit, so reduction in equal-weight risk is at most \(\min(P_{\rm raw}(E),\sum_t\delta_t)\), where \(\delta_t=c_t/m\).
+\section{Verification and empirical boundary}
+The 21-by-21 exact example and the gap example were verified by direct evaluation. A separately implemented assignment solver matched exhaustive enumeration on 100 small cases (67 feasible,33 infeasible). Two independently assembled mixed-integer formulations matched exhaustive schedules on 60 multi-edit cases (22 feasible,38 infeasible), including arbitrary allowed-date masks; returned event counts were checked against actual corrected trajectories. Standard assignment, integer programming, and interval hitting are established techniques, not claimed new. The candidate contribution is this exact common-raw-ensemble quota-constrained sensitivity formulation and explicit sharp example. Related climate bias correction works treat frequency and spell lengths \cite{vrac,raj}; the bounded screen did not establish an identical endpoint diagnostic.
+For an application to subseasonal dry-spell forecasting \cite{kolstad}, one must prescribe thresholds, quotas and permissible dates on training years only. Compare actual correction probabilities to the endpoint range on held-out starts; assess observed Brier and reliability separately. The range measures sensitivity to a class of corrections, not a confidence interval or a probability that the truth lies between its endpoints. No Australian hindcast or observation data are analyzed here.
+\section*{Attribution and status}
+The accountable human author is Jingkun Zhang. Astra supplied the initial construction and arguments; ChatGPT (OpenAI) independently rederived the mathematics, checked the computations, and prepared the strengthened results and manuscript. These AI tools are research collaborators, not scholarly authors. This is an internally checked mathematical research note, not an externally refereed paper or a certification of worldwide priority. The novelty screen is bounded. No empirical data were used. Original scholarly material is released under CC BY 4.0 and original code under MIT, only to the extent of rights held.
+
+\begin{thebibliography}{9}
+\bibitem{vrac} M. Vrac et al., Bias correction of precipitation through Singularity Stochastic Removal: Because occurrences matter (2016), \href{https://doi.org/10.1002/2015JD024511}{doi:10.1002/2015JD024511}.
+\bibitem{raj} J. Rajczak, S. Kotlarski and C. Sch\"ar, Does quantile mapping of simulated precipitation correct for biases in transition probabilities and spell lengths? J. Climate (2016), \href{https://doi.org/10.1175/JCLI-D-15-0162.1}{doi:10.1175/JCLI-D-15-0162.1}.
+\bibitem{kolstad} E. W. Kolstad, R. Barimalala and D. J. Parker, Skilful subseasonal forecasts of dry spells: a case study for Malawi, Clim. Dyn. 63, 425 (2025), \href{https://doi.org/10.1007/s00382-025-07920-4}{doi:10.1007/s00382-025-07920-4}.
+\bibitem{markov} A Markov chain-based bias correction method for simulating the temporal sequence of daily precipitation, Atmosphere 11, 109 (2020), \href{https://doi.org/10.3390/atmos11010109}{doi:10.3390/atmos11010109}.
+\end{thebibliography}
+\end{document}

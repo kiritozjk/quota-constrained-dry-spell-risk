@@ -1,0 +1,3 @@
+# Prior-art and contribution boundary
+
+Vrac et al. (2016), DOI 10.1002/2015JD024511, occurrence bias correction; Rajczak, Kotlarski and Schar (2016), DOI 10.1175/JCLI-D-15-0162.1, empirical spell-length evaluation; DOI 10.3390/atmos11010109 (2020), Markov chain correction of temporal sequence; arXiv:2604.26884 (2026), state-dependent threshold approach; these establish temporal sequence importance. Candidate contribution: exact extrema under simultaneous fixed raw trajectory, row and date quotas, sharp example and discrete risk gaps. Standard assignment, integer programming and interval hitting not claimed new. No empirical forecast result or global priority claim.

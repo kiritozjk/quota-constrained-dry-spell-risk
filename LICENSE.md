@@ -1,0 +1,1 @@
+Original scholarly text, figures and documentation: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Original code: MIT (LICENSE-MIT.txt). Applies only to the extent of rights held; excludes third-party material. Astra and ChatGPT are credited AI collaborators, not scholarly authors.

@@ -1,0 +1,2 @@
+B07 21x21 endpoints PASS; noncontiguous counts [0, 2] ; brute-force assignment 67 33
+B07 multi-edit MILP versus brute force 22 38 PASS
